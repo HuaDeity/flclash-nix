@@ -1,13 +1,14 @@
-# FlClash RS for Nix
+# FlClash for Nix
 
-This flake builds [FlClash RS v0.9.5-rs.2+1](https://github.com/concord-net/FlClash/tree/v0.9.5-rs.2%2B1) from source for x86-64 and ARM64 Linux. The Flutter application, Concord core, Linux helper, and Rust bridge are built by Nix. The source pins include the exact Concord and Prism UI revisions used by the upstream release.
+Build [FlClash](https://github.com/concord-net/FlClash) from source on x86-64 or ARM64 Linux. The package includes Flutter, Concord, the Tailscale library, the Linux helper, and the Rust bridge.
 
-## Run
+| Branch | Upstream source | Run |
+| --- | --- | --- |
+| `main` | [`pre`](https://github.com/concord-net/FlClash/tree/pre) | `nix run github:HuaDeity/flclash-rs-nix` |
+| `release` | [`v0.9.6-pre.3+1`](https://github.com/concord-net/FlClash/releases/tag/v0.9.6-pre.3%2B1) | `nix run github:HuaDeity/flclash-rs-nix/release` |
 
-```sh
-nix run github:HuaDeity/flclash-rs-nix
-```
+Install the desktop launcher with `nix profile install github:HuaDeity/flclash-rs-nix`. The package is available as `packages.<system>.flclash` and the command is `flclash`. The old `flclash-rs` package and command remain available as aliases.
 
-Use `nix profile install github:HuaDeity/flclash-rs-nix` to install the app and desktop launcher. If you use this flake as an input, its package is available as `packages.<system>.flclash-rs`.
+The lock file pins a reproducible snapshot. When refreshing `main`, match the Concord and Prism UI inputs to the Git submodules recorded by FlClash, regenerate `pubspec.lock.json` from its Dart lockfile, and check the version and Go dependencies in `package.nix`.
 
-The first build compiles the Rust components and can take several minutes. The bundle includes the Linux helper. TUN mode on NixOS requires configuring its privileged service separately.
+TUN mode requires separate configuration of the privileged helper service on NixOS.

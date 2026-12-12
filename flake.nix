@@ -1,26 +1,26 @@
 {
-  description = "FlClash RS desktop app built from source with the Concord core";
+  description = "FlClash desktop app built from source with the Concord core";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     flclash-src = {
-      url = "github:concord-net/FlClash/56a9cf9f9c3aec4bde3a5b50213233904930fed2";
+      url = "github:concord-net/FlClash/pre";
       flake = false;
     };
 
     prism-ui-src = {
-      url = "github:chen08209/prism_ui/cae9a43572bddb9b20b9350ef7fde3f434a758c7";
+      url = "github:chen08209/prism_ui/54d965df44e240c26b9d41460cd0b37fb86d2126";
       flake = false;
     };
 
     concord-src = {
-      url = "github:concord-net/concord/4d5893409d1aff1b7e068510190080052398dac1";
+      url = "github:concord-net/concord/b7828ab388e230a3cb85219d937a35a52be93cb7";
       flake = false;
     };
 
     concord = {
-      url = "github:HuaDeity/concord-nix/cd80236a4e55f7dba2a56546fb88f28f78f42cc0";
+      url = "github:HuaDeity/concord-nix";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.concord-src.follows = "concord-src";
     };
@@ -32,7 +32,7 @@
       packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          flclash-rs = pkgs.callPackage ./package.nix {
+          flclash = pkgs.callPackage ./package.nix {
             src = flclash-src;
             prismUiSrc = prism-ui-src;
             concordCore = concord.packages.${system}.concord;
@@ -42,8 +42,9 @@
           };
         in
         {
-          inherit flclash-rs;
-          default = flclash-rs;
+          inherit flclash;
+          flclash-rs = flclash;
+          default = flclash;
         });
     };
 }
