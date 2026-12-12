@@ -5,7 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     flclash-src = {
-      url = "github:concord-net/FlClash/pre";
+      url = "github:concord-net/FlClash/v0.9.6-pre.3+1";
       flake = false;
     };
 

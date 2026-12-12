@@ -52,7 +52,7 @@
       },
       "original": {
         "owner": "concord-net",
-        "ref": "pre",
+        "ref": "v0.9.6-pre.3+1",
         "repo": "FlClash",
         "type": "github"
       }
