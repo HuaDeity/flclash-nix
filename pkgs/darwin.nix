@@ -24,6 +24,8 @@ let
   };
 in
 runCommand "flclash-${version}" {
+  # Like nixpkgs xcodeenv, let Xcode manage its own SwiftPM sandbox.
+  __noChroot = true;
   nativeBuildInputs = [ cmake rustPackages_1_100.cargo rustPackages_1_100.rustc ];
   meta = {
     description = "FlClash desktop proxy client with the Concord core";
