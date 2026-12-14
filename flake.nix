@@ -49,9 +49,7 @@
             src = flclash-src;
             prismUiSrc = prism-ui-src;
             concordCore = concord.packages.${system}.concord;
-            rustPlatform = pkgs.makeRustPlatform {
-              inherit (pkgs.rustPackages_1_100) cargo rustc;
-            };
+            rustPlatform = pkgs.rustPackages_1_100.rustPlatform;
           };
         in
         {
