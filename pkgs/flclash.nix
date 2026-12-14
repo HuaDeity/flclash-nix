@@ -67,8 +67,8 @@ flutter.buildFlutterApplication {
       inherit (upstream) dart;
     };
   };
-  # Nixpkgs' sqlite3 builder requires a prebuilt SQLCipher hash it lacks
-  # for 3.9.3. Use the plugin's system SQLite mode instead.
+  # FlClash uses plain SQLite. Skip the Nixpkgs builder's unused SQLCipher
+  # download (no hash for 3.9.3) and load SQLite from Nixpkgs.
   customSourceBuilders.sqlite3 = { src, ... }: src;
 
   nativeBuildInputs = [
@@ -118,16 +118,13 @@ flutter.buildFlutterApplication {
     install -Dm755 ${rustApi}/lib/librust_api.so "$bundle/lib/librust_api.so"
     rm -f "$out/bin/libconcord_tsnet.so" "$out/bin/FlClashCore" "$out/bin/FlClashHelperService" "$out/bin/manifest.json"
     install -Dm644 assets/images/icon.png "$out/share/pixmaps/flclash.png"
+    ln -s "$bundle/FlClash" "$out/bin/flclash"
+  '';
 
-    # autoPatchelf runs after the postFixup script. Restore the files whose
-    # exact hashes are embedded in the helper and core after all fixup hooks.
-    finalizeBundle() {
-      local bundle="$out/app/${pname}"
-      install -m755 ${corePath} "$bundle/FlClashCore"
-      install -m755 ${library} "$bundle/libconcord_tsnet.so"
-      ln -s FlClash "$out/bin/flclash"
-    }
-    postFixupHooks+=(finalizeBundle)
+  # Only Flutter needs patching. The core and tsnet must retain their exact hashes.
+  dontAutoPatchelf = true;
+  postFixup = ''
+    autoPatchelf "$out/app/${pname}/FlClash" "$out/app/${pname}/lib"
   '';
 
   # Flutter resolves the bridge by its bare library name.
