@@ -10,12 +10,12 @@
     };
 
     prism-ui-src = {
-      url = "github:chen08209/prism_ui/54d965df44e240c26b9d41460cd0b37fb86d2126";
+      url = "github:chen08209/prism_ui/main";
       flake = false;
     };
 
     concord-src = {
-      url = "github:concord-net/concord/b7828ab388e230a3cb85219d937a35a52be93cb7";
+      url = "github:concord-net/concord/main";
       flake = false;
     };
 
@@ -34,7 +34,13 @@
   };
 
   outputs =
-    { nixpkgs, flclash-src, prism-ui-src, concord, ... }:
+    { nixpkgs, flclash-src, prism-ui-src, concord-src, concord, ... }:
+    let
+      revisions = "${flclash-src.rev}:${concord-src.rev}:${prism-ui-src.rev}";
+      expected = (builtins.fromJSON (builtins.readFile ./pkgs/pubspec.json)).sourceHash;
+    in
+    assert nixpkgs.lib.assertMsg (builtins.hashString "sha256" revisions == expected)
+      "FlClash and its submodules are out of sync. Run ./update.sh on main or restore the release lock file.";
     {
       packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
         let

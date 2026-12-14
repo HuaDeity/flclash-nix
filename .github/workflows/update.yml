@@ -41,7 +41,6 @@ jobs:
           commit-message: Refresh FlClash and its pinned dependencies
           body: Update the upstream pre snapshot, its submodules, Dart metadata and Nix inputs.
           add-paths: |
-            flake.nix
             flake.lock
             pkgs/pubspec.json
 

@@ -35,8 +35,8 @@
       },
       "original": {
         "owner": "concord-net",
+        "ref": "main",
         "repo": "concord",
-        "rev": "b7828ab388e230a3cb85219d937a35a52be93cb7",
         "type": "github"
       }
     },
@@ -82,8 +82,8 @@
       },
       "original": {
         "owner": "chen08209",
+        "ref": "main",
         "repo": "prism_ui",
-        "rev": "54d965df44e240c26b9d41460cd0b37fb86d2126",
         "type": "github"
       }
     },
