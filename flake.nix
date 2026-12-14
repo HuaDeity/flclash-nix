@@ -26,6 +26,13 @@
     };
   };
 
+  nixConfig = {
+    extra-substituters = [ "https://huadeity.cachix.org" ];
+    extra-trusted-public-keys = [
+      "huadeity.cachix.org-1:p5RSl+yBzqtjWQZI3gRpvSd7nZXjtscNVAtb1nDo1As="
+    ];
+  };
+
   outputs =
     { nixpkgs, flclash-src, prism-ui-src, concord, ... }:
     {

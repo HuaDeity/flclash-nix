@@ -9,6 +9,8 @@ Build [FlClash](https://github.com/concord-net/FlClash) from source on x86-64 or
 
 Install the desktop launcher with `nix profile install github:HuaDeity/flclash-nix`. The package is available as `packages.<system>.flclash` and the command is `flclash`. The old `flclash-rs` package and command remain available as aliases.
 
-The lock file pins a reproducible snapshot. When refreshing `main`, match the Concord and Prism UI inputs to the Git submodules recorded by FlClash, regenerate `pubspec.lock.json` from its Dart lockfile, and check the version and Go dependencies in `package.nix`.
+The lock file pins a reproducible snapshot. The [package](pkgs/flclash.nix) uses the version from the tag when one exists. Untagged builds use the upstream version, UTC commit date, and short revision. The build number for tagged builds uses the UTC commit hour so it stays reproducible.
+
+Flutter 3.50.1 cannot compile this app in release mode. Until Nixpkgs provides 3.50.2 or later, we use its Flutter builder with the [3.50.3 SDK hashes from Nixpkgs PR #599480](https://github.com/NixOS/nixpkgs/pull/599480). The supported platforms are Linux x86-64 and ARM64.
 
 TUN mode requires separate configuration of the privileged helper service on NixOS.

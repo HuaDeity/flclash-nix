@@ -22,8 +22,13 @@
 
 let
   pname = "flclash";
-  version = "0.9.6-pre.3.1";
-  tag = "v0.9.6-pre.3+1";
+  upstream = lib.importJSON ./upstream.json;
+  inherit (upstream) tag;
+  date = src.lastModifiedDate;
+  base = lib.head (lib.splitString "+" upstream.version);
+  version =
+    if tag == "" then "${base}-nightly.${builtins.substring 0 8 date}.${src.shortRev}"
+    else lib.replaceStrings [ "+" ] [ "." ] (lib.removePrefix "v" tag);
   appSrc = runCommand "${pname}-source" { } ''
     mkdir -p "$out"
     cp -R --no-preserve=mode ${src}/. "$out/"
@@ -71,16 +76,12 @@ flutter.buildFlutterApplication {
   # uses Dart 3.10 syntax even though its dependencies require SDK 3.14.
   pubspecLock = pubspecLock // {
     sdks = pubspecLock.sdks // {
-      dart = ">=3.10.0 <4.0.0";
+      inherit (upstream) dart;
     };
   };
-  customSourceBuilders = {
-    # The application uses the SQLite library from Nixpkgs.
-    sqlite3 = { src, ... }: src;
-    # These versions no longer contain the CMake files expected by Nixpkgs.
-    sqlite3_flutter_libs = { src, ... }: src;
-    sqlcipher_flutter_libs = { src, ... }: src;
-  };
+  # Nixpkgs' sqlite3 builder requires a prebuilt SQLCipher hash it lacks
+  # for 3.9.3. Use the plugin's system SQLite mode instead.
+  customSourceBuilders.sqlite3 = { src, ... }: src;
 
   nativeBuildInputs = [
     autoPatchelfHook
@@ -90,9 +91,11 @@ flutter.buildFlutterApplication {
   runtimeDependencies = [ sqlite ];
   flutterBuildFlags = [
     "--dart-define=APP_ENV=pre"
+  ] ++ lib.optionals (tag != "") [
     "--dart-define=RELEASE_TAG=${tag}"
-    "--build-name=0.9.6"
-    "--build-number=2026121116"
+    "--build-name=${lib.head (lib.splitString "-" version)}"
+    # Use the commit's UTC hour for a reproducible build number.
+    "--build-number=${builtins.substring 0 10 date}"
   ];
 
   postPatch = ''
@@ -113,6 +116,13 @@ flutter.buildFlutterApplication {
     install -m755 ${helper}/bin/FlClashHelperService "$dir/nix/FlClashHelperService"
     printf '{"coreSha256":"%s","files":["FlClashCore","FlClashHelperService","libconcord_tsnet.so","manifest.json"]}\n' \
       "$(sha256sum ${corePath} | cut -d ' ' -f1)" > "$dir/nix/manifest.json"
+  '';
+
+  doCheck = true;
+  checkPhase = ''
+    runHook preCheck
+    flutter test --no-pub test/common/release_asset_test.dart test/core/desktop/core_manifest_test.dart
+    runHook postCheck
   '';
 
   postInstall = ''
@@ -158,8 +168,6 @@ flutter.buildFlutterApplication {
       startupWMClass = "com.follow.clash";
     })
   ];
-
-  passthru = { inherit core helper rustApi tsnet; };
 
   meta = {
     description = "FlClash desktop proxy client with the Concord core";
