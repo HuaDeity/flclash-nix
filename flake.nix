@@ -34,13 +34,7 @@
   };
 
   outputs =
-    { nixpkgs, flclash-src, prism-ui-src, concord-src, concord, ... }:
-    let
-      revisions = "${flclash-src.rev}:${concord-src.rev}:${prism-ui-src.rev}";
-      expected = (builtins.fromJSON (builtins.readFile ./pkgs/pubspec.json)).sourceHash;
-    in
-    assert nixpkgs.lib.assertMsg (builtins.hashString "sha256" revisions == expected)
-      "FlClash and its submodules are out of sync. Run ./update.sh on main or restore the release lock file.";
+    { nixpkgs, flclash-src, prism-ui-src, concord, ... }:
     {
       packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
         let

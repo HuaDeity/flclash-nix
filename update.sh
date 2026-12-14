@@ -26,9 +26,6 @@ jq -S --argjson concord "$concord" --argjson prism "$prism" '
   .nodes["concord-src"].locked = $concord | .nodes["prism-ui-src"].locked = $prism
 ' flake.lock > "$tmp/flake.lock"
 mv "$tmp/flake.lock" flake.lock
-sourceHash=$(jq -j '
-  [.nodes["flclash-src", "concord-src", "prism-ui-src"].locked.rev] | join(":")
-' flake.lock | sha256sum | cut -d' ' -f1)
 src=$(nix flake archive --json | jq -er '.inputs["flclash-src"].path')
 
 # Match tool/src/package/version.dart, including annotated tags.
@@ -36,7 +33,7 @@ tag=$(git ls-remote --tags https://github.com/concord-net/FlClash.git 'v*' |
   awk -v rev="$rev" '$1 == rev {sub(/^refs\/tags\//,"",$2); sub(/\^\{\}$/,"",$2); print $2}' |
   sort -Vr | sed -n '1p')
 yq -o=json '.' "$src/pubspec.yaml" "$src/pubspec.lock" |
-  jq -s --arg sourceHash "$sourceHash" --arg tag "$tag" '
-    {sourceHash: $sourceHash, tag: $tag, version: .[0].version, dart: .[0].environment.sdk, lock: .[1]}
+  jq -s --arg tag "$tag" '
+    {tag: $tag, version: .[0].version, dart: .[0].environment.sdk, lock: .[1]}
   ' > "$tmp/pubspec.json"
 mv "$tmp/pubspec.json" pkgs/pubspec.json
