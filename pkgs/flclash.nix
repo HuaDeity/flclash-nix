@@ -10,7 +10,6 @@
   flutter350,
   rustPlatform,
   runCommand,
-  fetchurl,
   gtk3,
   libx11,
   libayatana-appindicator,
@@ -22,7 +21,7 @@
 
 let
   pname = "flclash";
-  upstream = lib.importJSON ./upstream.json;
+  upstream = lib.importJSON ./pubspec.json;
   inherit (upstream) tag;
   date = src.lastModifiedDate;
   base = lib.head (lib.splitString "+" upstream.version);
@@ -35,23 +34,12 @@ let
     mkdir -p "$out/plugins/prism_ui"
     cp -R ${prismUiSrc}/. "$out/plugins/prism_ui/"
   '';
-  tsnet = callPackage ./tsnet.nix { inherit concordCore; };
-  library = "${tsnet}/lib/libconcord_tsnet.so";
-  core = concordCore.overrideAttrs (old: {
-    pname = "flclash-concord-core";
-    preBuild = (old.preBuild or "") + ''
-      export CONCORD_TSNET_SHA256="$(sha256sum ${library} | cut -d ' ' -f1)"
-    '';
-    env = old.env // {
-      CONCORD_PRODUCT_NAME = "FlClash";
-    };
-  });
-  corePath = "${core}/bin/concord";
-  caBundle = fetchurl {
-    url = "https://curl.se/ca/cacert-2026-09-25.pem";
-    hash = "sha256-pBtdNWrql6Up/ifg9zFtL52UbXWSdHbPnPG5BjfQBQU=";
+  core = concordCore.override {
+    productName = "FlClash";
+    withTsnet = true;
   };
-
+  library = "${core.tsnet}/lib/libconcord_tsnet.so";
+  corePath = "${core}/bin/concord";
   helper = callPackage ./helper.nix { inherit rustPlatform src version corePath; };
   rustApi = callPackage ./rust-api.nix { inherit rustPlatform src version; };
 
@@ -65,7 +53,7 @@ let
       // { inherit (flutter350.unwrapped) patches; }
     );
 
-  pubspecLock = lib.importJSON ./pubspec.lock.json;
+  pubspecLock = upstream.lock;
 in
 flutter.buildFlutterApplication {
   inherit pname version;
@@ -99,7 +87,7 @@ flutter.buildFlutterApplication {
   ];
 
   postPatch = ''
-    install -Dm644 ${caBundle} concord/assets/ca-certificates.crt
+    install -Dm644 ${core.caBundle} concord/assets/ca-certificates.crt
 
     # The native artifacts come from the Nix Rust builds above.
     substituteInPlace pubspec.yaml \
@@ -138,7 +126,6 @@ flutter.buildFlutterApplication {
       install -m755 ${corePath} "$bundle/FlClashCore"
       install -m755 ${library} "$bundle/libconcord_tsnet.so"
       ln -s FlClash "$out/bin/flclash"
-      ln -s FlClash "$out/bin/flclash-rs"
     }
     postFixupHooks+=(finalizeBundle)
   '';

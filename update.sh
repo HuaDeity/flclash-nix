@@ -25,6 +25,5 @@ src=$(nix flake archive --json | jq -er '.inputs["flclash-src"].path')
 tag=$(git ls-remote --tags https://github.com/concord-net/FlClash.git 'v*' |
   awk -v rev="$rev" '$1 == rev {sub(/^refs\/tags\//,"",$2); sub(/\^\{\}$/,"",$2); print $2}' |
   sort -Vr | sed -n '1p')
-yq -o=json '.' "$src/pubspec.lock" | jq . > pkgs/pubspec.lock.json
-yq -o=json '.' "$src/pubspec.yaml" |
-  jq --arg tag "$tag" '{tag: $tag, version: .version, dart: .environment.sdk}' > pkgs/upstream.json
+yq -o=json '.' "$src/pubspec.yaml" "$src/pubspec.lock" |
+  jq -s --arg tag "$tag" '{tag: $tag, version: .[0].version, dart: .[0].environment.sdk, lock: .[1]}' > pkgs/pubspec.json

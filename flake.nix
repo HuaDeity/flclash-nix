@@ -50,7 +50,6 @@
         in
         {
           inherit flclash;
-          flclash-rs = flclash;
           default = flclash;
         });
     };
