@@ -34,6 +34,8 @@ runCommand "flclash-${version}" {
   };
 } ''
   export HOME="$TMPDIR/home"
+  # Xcode resolves the build user to /var/empty unless Core Foundation also gets a home.
+  export CFFIXED_USER_HOME="$HOME"
   mkdir -p "$HOME"
   export PATH="$PWD/flutter/bin:$PWD/go/bin:$PATH:/usr/bin:/bin:/usr/sbin:/sbin"
   xcodebuild -version
