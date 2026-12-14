@@ -130,20 +130,21 @@ flutter.buildFlutterApplication {
     install -Dm755 ${rustApi}/lib/librust_api.so "$bundle/lib/librust_api.so"
     rm -f "$out/bin/libconcord_tsnet.so" "$out/bin/FlClashCore" "$out/bin/FlClashHelperService" "$out/bin/manifest.json"
     install -Dm644 assets/images/icon.png "$out/share/pixmaps/flclash.png"
+
+    # autoPatchelf runs after the postFixup script. Restore the files whose
+    # exact hashes are embedded in the helper and core after all fixup hooks.
+    finalizeBundle() {
+      local bundle="$out/app/${pname}"
+      install -m755 ${corePath} "$bundle/FlClashCore"
+      install -m755 ${library} "$bundle/libconcord_tsnet.so"
+      ln -s FlClash "$out/bin/flclash"
+      ln -s FlClash "$out/bin/flclash-rs"
+    }
+    postFixupHooks+=(finalizeBundle)
   '';
 
   # Flutter resolves the bridge by its bare library name.
   extraWrapProgramArgs = [ "--suffix" "LD_LIBRARY_PATH" ":" "${placeholder "out"}/app/${pname}/lib" ];
-
-  postFixup = ''
-    bundle="$out/app/${pname}"
-    # The helper checks the exact bytes of the core. The original bundled
-    # executable already has its Nix interpreter and runtime paths.
-    install -m755 ${corePath} "$bundle/FlClashCore"
-    install -m755 ${library} "$bundle/libconcord_tsnet.so"
-    ln -s FlClash "$out/bin/flclash"
-    ln -s FlClash "$out/bin/flclash-rs"
-  '';
 
   doInstallCheck = true;
   installCheckPhase = ''
