@@ -9,7 +9,7 @@ Build [FlClash](https://github.com/concord-net/FlClash) from source on x86-64 or
 
 Install the desktop launcher with `nix profile install github:HuaDeity/flclash-nix`. The package is available as `packages.<system>.flclash` and the command is `flclash`.
 
-[concord-nix](https://github.com/HuaDeity/concord-nix) builds the core and Tailscale library at FlClash’s Concord revision and supplies the CA bundle. Both submodules use public GitHub inputs because upstream uses SSH URLs.
+[concord-nix](https://github.com/HuaDeity/concord-nix) builds the core and Tailscale library at FlClash’s Concord revision and supplies the CA bundle. Both submodules use public GitHub inputs because upstream uses SSH URLs. Their `main` refs identify the branches. The exact commits in `flake.lock` come from FlClash’s Git tree. A checksum in `pkgs/pubspec.json` ties the three revisions together so an independent update cannot silently change the build. Use `./update.sh` on main and keep the release lock file pinned.
 
 The lock file pins a reproducible snapshot. The [package](pkgs/flclash.nix) uses the version from the tag when one exists. Untagged builds use the upstream version, UTC commit date, and short revision. The build number for tagged builds uses the UTC commit hour so it stays reproducible.
 
