@@ -34,8 +34,10 @@
   };
 
   outputs =
-    { nixpkgs, flclash-src, prism-ui-src, concord, ... }:
+    { self, nixpkgs, flclash-src, prism-ui-src, concord, ... }:
     {
+      homeManagerModules.default = import ./modules/home-manager.nix self;
+
       packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
