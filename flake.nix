@@ -39,20 +39,21 @@
       buildFor = system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          flclash = pkgs.callPackage ./pkgs/flclash.nix {
-            src = flclash-src;
-            prismUiSrc = prism-ui-src;
-            concordSrc = concord-src;
-            concordCore = concord.packages.${system}.concord;
-            rustPlatform = pkgs.makeRustPlatform {
-              inherit (pkgs.rustPackages_1_100) cargo rustc;
-            };
+        in
+        pkgs.callPackage ./pkgs/flclash.nix {
+          src = flclash-src;
+          prismUiSrc = prism-ui-src;
+          concordSrc = concord-src;
+          concordCore = concord.packages.${system}.concord;
+          rustPlatform = pkgs.makeRustPlatform {
+            inherit (pkgs.rustPackages_1_100) cargo rustc;
           };
-        in flclash;
+        };
     in
     {
       apps.aarch64-darwin.build-macos = {
         type = "app";
+        meta.description = "Build FlClash.app from source with Xcode on Apple Silicon";
         program = "${buildFor "aarch64-darwin"}/bin/build-macos";
       };
       packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:

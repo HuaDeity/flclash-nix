@@ -32,9 +32,9 @@ let
     "--build-number=${builtins.substring 0 10 date}"
   ];
 
-  common = { inherit src prismUiSrc version caBundle flutterBuildFlags; };
+  common = { inherit src prismUiSrc caBundle flutterBuildFlags; };
 in
 if stdenv.hostPlatform.isDarwin then
   callPackage ./darwin.nix ({ inherit src prismUiSrc caBundle flutterBuildFlags concordSrc; })
 else
-  callPackage ./linux.nix (common // { inherit upstream concordCore rustPlatform; })
+  callPackage ./linux.nix (common // { inherit version upstream concordCore rustPlatform; })

@@ -1,5 +1,7 @@
 # FlClash for Nix
 
+## Linux
+
 Build [FlClash](https://github.com/concord-net/FlClash) from source on x86-64 or ARM64 Linux. The package includes Flutter, Concord, the Tailscale library, the Linux helper, and the Rust bridge.
 
 | Branch | Upstream source | Run |
@@ -14,6 +16,18 @@ The lock file pins a reproducible snapshot. The [package](pkgs/flclash.nix) uses
 Flutter 3.50.1 cannot compile this app in release mode. Until Nixpkgs provides 3.50.2 or later, we use its Flutter builder with the [3.50.3 SDK hashes from Nixpkgs PR #599480](https://github.com/NixOS/nixpkgs/pull/599480). The supported platforms are Linux x86-64 and ARM64.
 
 TUN mode requires separate configuration of the privileged helper service on NixOS.
+
+## Apple Silicon
+
+Install and select full Xcode (CI uses 26.3 or 26.2). From a writable directory, run the test branch.
+
+```sh
+nix run github:HuaDeity/flclash-nix/test/macos-source#build-macos
+```
+
+The command creates `FlClash.app` in the current directory and refuses to overwrite an existing bundle. Move it to `~/Applications` to install it.
+
+Nix supplies the pinned source, Flutter, Go, Rust and CMake. Flutter and Xcode run as your user because Swift Package Manager cannot start its sandbox inside the Nix builder. The build needs network access for dependencies and runs upstream build hooks. The resulting app is built locally outside the Nix store. Nix profiles and Cachix delivery of the app are Linux-only.
 
 ## Updating main
 
