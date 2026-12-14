@@ -1,0 +1,91 @@
+name: Update FlClash
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: update-flclash
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      revision: ${{ steps.update.outputs.revision }}
+      pr: ${{ steps.update.outputs.pr }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+
+      - name: Refresh the nightly lock file
+        id: update
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./update.sh
+          if git diff --quiet; then
+            echo "All inputs are current."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh FlClash and its pinned dependencies" -- flake.nix flake.lock pkgs/{upstream,pubspec.lock}.json
+
+          branch=bump/flclash
+          ref="refs/heads/$branch"
+          expected=$(git ls-remote origin "$ref" | cut -f1)
+          git push --force-with-lease="$ref:$expected" origin "HEAD:$ref"
+
+          rev=$(jq -er '.nodes["flclash-src"].locked.rev' flake.lock)
+          title="Refresh FlClash inputs at ${rev:0:7}"
+          body="Update the [pre snapshot](https://github.com/concord-net/FlClash/commit/$rev) and its dependencies."
+          pr=$(gh pr list --base main --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [[ -n "$pr" ]]; then
+            gh pr edit "$pr" --title "$title" --body "$body"
+          else
+            url=$(gh pr create --base main --head "$branch" --title "$title" --body "$body")
+            pr=${url##*/}
+          fi
+          echo "pr=$pr" >> "$GITHUB_OUTPUT"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: update
+    if: needs.update.outputs.revision != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      revision: ${{ needs.update.outputs.revision }}
+
+  merge:
+    needs: [update, check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Merge the tested revision and publish the cache
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.update.outputs.pr }}
+          REVISION: ${{ needs.update.outputs.revision }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "$repo/pulls/$PR" --jq .base.ref)" = main
+          gh api --method PUT "$repo/pulls/$PR/merge" -f sha="$REVISION" -f merge_method=rebase
+          # Merges made with GITHUB_TOKEN do not trigger push workflows.
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref main

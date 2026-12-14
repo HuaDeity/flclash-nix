@@ -14,3 +14,9 @@ The lock file pins a reproducible snapshot. The [package](pkgs/flclash.nix) uses
 Flutter 3.50.1 cannot compile this app in release mode. Until Nixpkgs provides 3.50.2 or later, we use its Flutter builder with the [3.50.3 SDK hashes from Nixpkgs PR #599480](https://github.com/NixOS/nixpkgs/pull/599480). The supported platforms are Linux x86-64 and ARM64.
 
 TUN mode requires separate configuration of the privileged helper service on NixOS.
+
+## Updating main
+
+The [daily workflow](.github/workflows/update.yml) runs at 00:00 UTC or on demand. It refreshes the upstream source, Nixpkgs, Concord packaging, both submodule revisions, and the Dart lockfile. A pull request can merge automatically only after its exact revision passes both Linux builds. The release branch stays pinned.
+
+To refresh locally, run `./update.sh` with Nix, Git, GitHub CLI, jq and Mike Farah’s yq v4 available. Review any changes to upstream build requirements such as the Go toolchain and vendor hash in [tsnet.nix](pkgs/tsnet.nix). Run `nix build .#flclash` to compile and test the package.
