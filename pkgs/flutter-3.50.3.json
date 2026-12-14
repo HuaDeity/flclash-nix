@@ -1,0 +1,27 @@
+{
+  "version": "3.50.3",
+  "engineVersion": "95122026668d749d712dbdb069255e7385e5029f",
+  "dartVersion": "3.14.3",
+  "dartHash": {
+    "x86_64-linux": "sha256-ZI696WKqszQJnctfm7vOfFjnuJo0OuiygpDJcjv6vgI=",
+    "aarch64-linux": "sha256-1GF5dmj1RF0o7zHy1QCthRSY3e91oYDLPeyl56Lfbpo="
+  },
+  "flutterHash": "sha256-huNbCvb5md5oUAAaoI0b8a2hoRs4plkTNBdN1U5TqLc=",
+  "artifactHashes": {
+    "universal": {
+      "aarch64-linux": "sha256-E9nafkX5/gb4+zsggwAGy+6TBWvI4ag2nc7j6JN3dhA=",
+      "x86_64-linux": "sha256-f79SK698EMWRWiWZ9Kc2x/8akqGroFIeRuTBJqT78yk="
+    },
+    "linux": {
+      "aarch64-linux": "sha256-jIo7pCrbs7VnAfpU+PBOaAchom9jx6WY2+d8chj2wBo=",
+      "x86_64-linux": "sha256-ORO0m6ZcvrtGwJ9MhaO8RxBsX7oyzLYzsy1dkoBnJDs="
+    },
+    "web": {
+      "aarch64-linux": "sha256-5wbn08DdQ3HbbZvG/vewGehCAdnkbHMbjLcfRfYN/zk=",
+      "x86_64-linux": "sha256-5wbn08DdQ3HbbZvG/vewGehCAdnkbHMbjLcfRfYN/zk="
+    },
+    "android": {
+      "x86_64-linux": "sha256-OtZVsVdi7sFImwtUYD0Sk9htYA1a1lHbFEOl6Oz+3DI="
+    }
+  }
+}

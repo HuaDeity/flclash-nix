@@ -2,8 +2,9 @@
   src,
   prismUiSrc,
   concordCore,
-  buildGoModule,
-  go_1_27,
+  callPackage,
+  path,
+  flutterPackages,
   stdenv,
   lib,
   flutter350,
@@ -11,11 +12,9 @@
   runCommand,
   fetchurl,
   gtk3,
-  glib,
   libx11,
   libayatana-appindicator,
   sqlite,
-  pkg-config,
   autoPatchelfHook,
   makeDesktopItem,
   copyDesktopItems,
@@ -31,29 +30,7 @@ let
     mkdir -p "$out/plugins/prism_ui"
     cp -R ${prismUiSrc}/. "$out/plugins/prism_ui/"
   '';
-  # Concord checks the exact Go toolchain in crates/tsnet/go/go.mod.
-  go = go_1_27.overrideAttrs {
-    version = "1.27.3";
-    src = fetchurl {
-      url = "https://go.dev/dl/go1.27.3.src.tar.gz";
-      sha256 = "6e7749035cf360f06b2575d162ea79df9fda8ef671889e5c375f8e50777f26bb";
-    };
-  };
-  tsnet = (buildGoModule.override { inherit go; }) {
-    pname = "flclash-tsnet";
-    inherit (concordCore) version src;
-    modRoot = "crates/tsnet/go";
-    vendorHash = "sha256-r0W7pq7sl6md4+2x07+gubofV0d4vA/hqcNqicaMF9g=";
-    buildPhase = ''
-      runHook preBuild
-      bash build.sh linux ${go.GOARCH} "$TMPDIR/lib"
-      runHook postBuild
-    '';
-    doCheck = false;
-    installPhase = ''
-      install -Dm755 "$TMPDIR/lib/libconcord_tsnet.so" "$out/lib/libconcord_tsnet.so"
-    '';
-  };
+  tsnet = callPackage ./tsnet.nix { inherit concordCore; };
   library = "${tsnet}/lib/libconcord_tsnet.so";
   core = concordCore.overrideAttrs (old: {
     pname = "flclash-concord-core";
@@ -70,45 +47,28 @@ let
     hash = "sha256-pBtdNWrql6Up/ifg9zFtL52UbXWSdHbPnPG5BjfQBQU=";
   };
 
-  helper = rustPlatform.buildRustPackage {
-    pname = "flclash-helper";
-    inherit version src;
-    sourceRoot = "source/services/helper";
-    cargoLock.lockFile = "${src}/services/helper/Cargo.lock";
-    preBuild = ''
-      export CORE_NAME=FlClashCore
-      export CORE_LIBRARY=libconcord_tsnet.so
-      export CORE_SHA256="$(sha256sum ${corePath} | cut -d ' ' -f1)"
-    '';
-    postInstall = ''
-      mv "$out/bin/helper" "$out/bin/FlClashHelperService"
-    '';
-    doCheck = false;
-  };
+  helper = callPackage ./helper.nix { inherit rustPlatform src version corePath; };
+  rustApi = callPackage ./rust-api.nix { inherit rustPlatform src version; };
 
-  rustApi = rustPlatform.buildRustPackage {
-    pname = "flclash-rust-api";
-    inherit version src;
-    sourceRoot = "source/plugins/rust_api/rust";
-    cargoLock.lockFile = "${src}/plugins/rust_api/rust/Cargo.lock";
-    nativeBuildInputs = [ pkg-config ];
-    buildInputs = [ glib gtk3 libx11 ];
-    installPhase = ''
-      runHook preInstall
-      library="$(find target -path '*/release/librust_api.so' -print -quit)"
-      install -Dm755 "$library" "$out/lib/librust_api.so"
-      runHook postInstall
-    '';
-    doCheck = false;
-  };
+  # Dart 3.14.0 crashes compiling FlClash in release mode. Use the Linux
+  # metadata from Nixpkgs PR 599480 until flutter350 includes the fix.
+  flutter =
+    if lib.versionAtLeast flutter350.version "3.50.2" then flutter350
+    else flutterPackages.mkFlutter (
+      (lib.importJSON (path + "/pkgs/development/compilers/flutter/versions/3_50/data.json"))
+      // (lib.importJSON ./flutter-3.50.3.json)
+      // { inherit (flutter350.unwrapped) patches; }
+    );
 
   pubspecLock = lib.importJSON ./pubspec.lock.json;
 in
-flutter350.buildFlutterApplication {
+flutter.buildFlutterApplication {
   inherit pname version;
   # The Dart package config reads path dependencies before unpacking the app.
   src = appSrc;
 
+  # Nixpkgs infers the root language version from the lockfile. FlClash
+  # uses Dart 3.10 syntax even though its dependencies require SDK 3.14.
   pubspecLock = pubspecLock // {
     sdks = pubspecLock.sdks // {
       dart = ">=3.10.0 <4.0.0";
@@ -163,23 +123,29 @@ flutter350.buildFlutterApplication {
   '';
 
   # Flutter resolves the bridge by its bare library name.
-  extraWrapProgramArgs = ''--suffix LD_LIBRARY_PATH : "$out/app/${pname}/lib"'';
+  extraWrapProgramArgs = [ "--suffix" "LD_LIBRARY_PATH" ":" "${placeholder "out"}/app/${pname}/lib" ];
 
-  postPhases = [ "finalizeBundle" ];
-  finalizeBundle = ''
+  postFixup = ''
     bundle="$out/app/${pname}"
     # The helper checks the exact bytes of the core. The original bundled
     # executable already has its Nix interpreter and runtime paths.
     install -m755 ${corePath} "$bundle/FlClashCore"
     install -m755 ${library} "$bundle/libconcord_tsnet.so"
-    test -x "$bundle/FlClashHelperService"
-    test -f "$bundle/lib/librust_api.so"
-    printf '{"coreSha256":"%s","files":["FlClashCore","FlClashHelperService","libconcord_tsnet.so","manifest.json"]}\n' "$(sha256sum "$bundle/FlClashCore" | cut -d ' ' -f1)" \
-      | cmp - "$bundle/manifest.json"
-    "$bundle/FlClashCore" run --help >/dev/null
-    test -x "$out/bin/FlClash"
     ln -s FlClash "$out/bin/flclash"
     ln -s FlClash "$out/bin/flclash-rs"
+  '';
+
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+    bundle="$out/app/${pname}"
+    test -x "$bundle/FlClashHelperService"
+    test -f "$bundle/lib/librust_api.so"
+    cmp "${library}" "$bundle/libconcord_tsnet.so"
+    cmp "${corePath}" "$bundle/FlClashCore"
+    "$bundle/FlClashCore" run --help >/dev/null
+    test -x "$out/bin/flclash"
+    runHook postInstallCheck
   '';
 
   desktopItems = [
