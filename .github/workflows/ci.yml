@@ -40,4 +40,4 @@ jobs:
       - name: Select upstream Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.3.app || sudo xcode-select -s /Applications/Xcode_26.2.app
       - run: nix flake check --no-update-lock-file
-      - run: nix build --no-update-lock-file --print-build-logs .#flclash
+      - run: nix run --no-update-lock-file --print-build-logs .#build-macos

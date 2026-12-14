@@ -35,6 +35,6 @@ let
   common = { inherit src prismUiSrc version caBundle flutterBuildFlags; };
 in
 if stdenv.hostPlatform.isDarwin then
-  callPackage ./darwin.nix (common // { inherit concordSrc; })
+  callPackage ./darwin.nix ({ inherit src prismUiSrc caBundle flutterBuildFlags concordSrc; })
 else
   callPackage ./linux.nix (common // { inherit upstream concordCore rustPlatform; })

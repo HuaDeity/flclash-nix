@@ -35,8 +35,8 @@
 
   outputs =
     { nixpkgs, flclash-src, prism-ui-src, concord-src, concord, ... }:
-    {
-      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ] (system:
+    let
+      buildFor = system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
           flclash = pkgs.callPackage ./pkgs/flclash.nix {
@@ -48,8 +48,15 @@
               inherit (pkgs.rustPackages_1_100) cargo rustc;
             };
           };
-        in
-        {
+        in flclash;
+    in
+    {
+      apps.aarch64-darwin.build-macos = {
+        type = "app";
+        program = "${buildFor "aarch64-darwin"}/bin/build-macos";
+      };
+      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
+        let flclash = buildFor system; in {
           inherit flclash;
           flclash-rs = flclash;
           default = flclash;
