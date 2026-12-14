@@ -1,5 +1,6 @@
 {
   src,
+  update,
   prismUiSrc,
   concordCore,
   callPackage,
@@ -153,6 +154,8 @@ flutter.buildFlutterApplication {
       startupWMClass = "com.follow.clash";
     })
   ];
+
+  passthru.updateScript = lib.getExe update;
 
   meta = {
     description = "FlClash desktop proxy client with the Concord core";

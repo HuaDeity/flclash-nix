@@ -39,7 +39,13 @@
       packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
+          update = pkgs.writeShellApplication {
+            name = "update-flclash";
+            runtimeInputs = with pkgs; [ gitMinimal gh jq yq-go coreutils gawk gnused ];
+            text = ''exec ${pkgs.bash}/bin/bash ${./update.sh}'';
+          };
           flclash = pkgs.callPackage ./pkgs/flclash.nix {
+            inherit update;
             src = flclash-src;
             prismUiSrc = prism-ui-src;
             concordCore = concord.packages.${system}.concord;
@@ -47,7 +53,7 @@
           };
         in
         {
-          inherit flclash;
+          inherit flclash update;
           default = flclash;
         });
     };
