@@ -2,7 +2,7 @@
   description = "FlClash desktop app built from source with the Concord core";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
     flclash-src = {
       url = "github:concord-net/FlClash/v0.9.6-pre.3+1";
@@ -32,7 +32,7 @@
       packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          flclash = pkgs.callPackage ./package.nix {
+          flclash = pkgs.callPackage ./pkgs/flclash.nix {
             src = flclash-src;
             prismUiSrc = prism-ui-src;
             concordCore = concord.packages.${system}.concord;
