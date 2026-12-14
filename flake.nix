@@ -34,14 +34,15 @@
   };
 
   outputs =
-    { nixpkgs, flclash-src, prism-ui-src, concord, ... }:
+    { nixpkgs, flclash-src, prism-ui-src, concord-src, concord, ... }:
     {
-      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" ] (system:
+      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ] (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
           flclash = pkgs.callPackage ./pkgs/flclash.nix {
             src = flclash-src;
             prismUiSrc = prism-ui-src;
+            concordSrc = concord-src;
             concordCore = concord.packages.${system}.concord;
             rustPlatform = pkgs.makeRustPlatform {
               inherit (pkgs.rustPackages_1_100) cargo rustc;
