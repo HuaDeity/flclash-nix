@@ -10,11 +10,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797220030,
-        "narHash": "sha256-gf9pN1P/pyOERpy3+2FU0Sq6/NGyhgAsKrv9QBGmRNU=",
+        "lastModified": 1797230799,
+        "narHash": "sha256-SQrQBmH3iHUszgM7Z4mfDoIyQTcgPeQBpvyKlZNOnI0=",
         "owner": "HuaDeity",
         "repo": "concord-nix",
-        "rev": "884c722f15d8e7e09c0021f9bc4c0b980fc59bf2",
+        "rev": "354b9baf329f999b1f1d7df3c45e2e8fb123314b",
         "type": "github"
       },
       "original": {
