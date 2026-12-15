@@ -1,0 +1,109 @@
+name: Update FlClash releases
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release.yml]
+
+concurrency:
+  group: update-release
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      base: ${{ steps.checkout.outputs.commit }}
+      revision: ${{ steps.pr.outputs.pull-request-head-sha }}
+      pr: ${{ steps.pr.outputs.pull-request-number }}
+    steps:
+      - uses: actions/checkout@v7
+        id: checkout
+        with:
+          ref: release
+          persist-credentials: false
+
+      - name: Check for a newer FlClash tag
+        id: tag
+        shell: bash
+        run: |
+          current=$(jq -er '.nodes["flclash-src"].original.ref' flake.lock)
+          # Put prereleases below the corresponding stable tag. Include +build tags.
+          tags=$(git -c versionsort.suffix=- ls-remote --tags --refs --sort=-version:refname \
+            https://github.com/concord-net/FlClash.git 'v*' |
+            awk -F/ '$3 ~ /^v[0-9]+[.][0-9]+[.][0-9]+(-[0-9A-Za-z.-]+)?([+][0-9A-Za-z.-]+)?$/ {print $3}')
+          grep -Fxq "$current" <<< "$tags"
+          latest=$(head -n1 <<< "$tags")
+          if [[ "$latest" != "$current" ]]; then
+            echo "tag=$latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: cachix/install-nix-action@v32
+        if: steps.tag.outputs.tag != ''
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ github.token }}
+
+      - name: Refresh the tagged source and dependencies
+        if: steps.tag.outputs.tag != ''
+        shell: bash
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed -i -E "s|github:concord-net/FlClash/v[^\"]+|github:concord-net/FlClash/$TAG|" flake.nix
+          nix run --no-write-lock-file "github:$GITHUB_REPOSITORY/$GITHUB_SHA#update" -- "$TAG"
+          echo "Update FlClash to $TAG with its upstream submodules and Dart dependencies." > "$RUNNER_TEMP/body.md"
+
+      - uses: peter-evans/create-pull-request@v8
+        id: pr
+        if: steps.tag.outputs.tag != ''
+        with:
+          base: release
+          branch: bump/flclash-release
+          title: Update FlClash to ${{ steps.tag.outputs.tag }}
+          commit-message: Update FlClash to ${{ steps.tag.outputs.tag }}
+          body-path: ${{ runner.temp }}/body.md
+          add-paths: |
+            flake.nix
+            flake.lock
+            pkgs/pubspec.json
+
+  check:
+    needs: update
+    if: needs.update.outputs.pr != '' && needs.update.outputs.revision != ''
+    uses: HuaDeity/flclash-nix/.github/workflows/ci.yml@release
+    with:
+      revision: ${{ needs.update.outputs.revision }}
+
+  merge:
+    needs: [update, check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Merge the tested revision and publish the cache
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ needs.update.outputs.base }}
+          PR: ${{ needs.update.outputs.pr }}
+          REVISION: ${{ needs.update.outputs.revision }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/release" --jq .sha)" = "$BASE"
+          test "$(gh api "$repo/pulls/$PR" --jq .base.ref)" = release
+          gh api --method PUT "$repo/pulls/$PR/merge" -f sha="$REVISION" -f merge_method=rebase
+          # Merges made with GITHUB_TOKEN do not trigger push workflows.
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref release

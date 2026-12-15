@@ -45,7 +45,7 @@
           update = pkgs.writeShellApplication {
             name = "update-flclash";
             runtimeInputs = with pkgs; [ gitMinimal gh jq yq-go coreutils gawk gnused ];
-            text = ''exec ${pkgs.bash}/bin/bash ${./update.sh}'';
+            text = ''exec ${pkgs.bash}/bin/bash ${./update.sh} "$@"'';
           };
           flclash = pkgs.callPackage ./pkgs/flclash.nix {
             inherit update;
