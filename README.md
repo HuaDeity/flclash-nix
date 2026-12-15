@@ -9,6 +9,24 @@ Build [FlClash](https://github.com/concord-net/FlClash) from source on x86-64 or
 
 Install the desktop launcher with `nix profile install github:HuaDeity/flclash-nix`. The package is available as `packages.<system>.flclash` and the command is `flclash`.
 
+## NixOS
+
+Import `inputs.flclash.nixosModules.default` in your NixOS host configuration. Set `programs.flclash.enable = true;` to install the desktop app system-wide. This alone starts no service.
+
+For TUN, enable the upstream helper for one trusted desktop user declared in `users.users`.
+
+```nix
+programs.flclash = {
+  enable = true;
+  tunMode = true;
+  user = "alice";
+};
+```
+
+Rebuild NixOS, check `systemctl status flclash-helper`, then enable TUN in FlClash. The helper runs as root and checks the connecting user's UID before starting the bundled core. FlClash controls the core and GUI. No separate Concord service is needed.
+
+For login autostart you can also enable the Home Manager module. Use the same flake revision and package at both levels so the GUI and helper match.
+
 ## Home Manager
 
 Add the flake to your inputs and include its module in your Home Manager configuration.
@@ -46,8 +64,6 @@ FlClash manages its writable preferences, profiles and generated configuration. 
 The lock file pins a reproducible snapshot. The [package](pkgs/flclash.nix) uses the version from the tag when one exists. Untagged builds use the upstream version, UTC commit date, and short revision. The build number for tagged builds uses the UTC commit hour so it stays reproducible.
 
 Flutter 3.50.1 cannot compile this app in release mode. Until Nixpkgs provides 3.50.2 or later, we use its Flutter builder with the [3.50.3 SDK hashes from Nixpkgs PR #599480](https://github.com/NixOS/nixpkgs/pull/599480). The supported platforms are Linux x86-64 and ARM64.
-
-TUN mode requires separate configuration of the privileged helper service on NixOS.
 
 ## Updating main
 
