@@ -20,6 +20,7 @@ For TUN, enable the upstream helper for one trusted desktop user declared in `us
 ```nix
 programs.flclash = {
   enable = true;
+  autostart = true; # Optional, defaults to false
   tunMode = true;
   user = "alice";
 };
@@ -27,7 +28,9 @@ programs.flclash = {
 
 Rebuild NixOS, check `systemctl status flclash-helper`, then enable TUN in FlClash. The helper runs as root and checks the connecting user's UID before starting the bundled core. FlClash controls the core and GUI. No separate Concord service is needed.
 
-For login autostart you can also enable the Home Manager module. Use the same flake revision and package at both levels so the GUI and helper match.
+Set `programs.flclash.autostart = true;` to launch FlClash at login for all users in XDG-compatible sessions. It works without TUN. The `user` option controls access to the helper only.
+
+For a single user, leave NixOS autostart disabled and enable it in Home Manager. Use the same package at both levels and keep FlClash’s own launch-at-login switch off to avoid duplicate launches.
 
 ## Home Manager
 

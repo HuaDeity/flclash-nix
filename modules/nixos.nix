@@ -12,6 +12,7 @@ in
     package = lib.mkPackageOption self.packages.${system} "flclash" {
       pkgsText = "inputs.flclash.packages.${system}";
     };
+    autostart = lib.mkEnableOption "starting FlClash at login for all users in XDG-compatible sessions";
     tunMode = lib.mkEnableOption "the privileged FlClash helper for TUN mode";
     user = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
@@ -23,6 +24,10 @@ in
 
   config = lib.mkIf cfg.enable {
     environment.systemPackages = [ cfg.package ];
+
+    environment.etc."xdg/autostart/com.follow.clash.desktop" = lib.mkIf cfg.autostart {
+      source = "${cfg.package}/share/applications/com.follow.clash.desktop";
+    };
 
     assertions = [
       {
