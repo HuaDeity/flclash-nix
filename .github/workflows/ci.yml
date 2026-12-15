@@ -4,6 +4,11 @@ on:
     branches: [main, release]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -18,13 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.revision || github.sha }}
           persist-credentials: false
       - uses: cachix/install-nix-action@v32
         with:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}
       - uses: cachix/cachix-action@v17
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release')
+        if: >-
+          !inputs.revision && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release')
         with:
           name: huadeity
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
