@@ -8,7 +8,7 @@ let
 in
 {
   options.programs.flclash = {
-    enable = lib.mkEnableOption "FlClash";
+    enable = lib.mkEnableOption "system-wide installation of FlClash";
     package = lib.mkPackageOption self.packages.${system} "flclash" {
       pkgsText = "inputs.flclash.packages.${system}";
     };
@@ -22,10 +22,10 @@ in
     };
   };
 
-  config = lib.mkIf cfg.enable {
-    environment.systemPackages = [ cfg.package ];
+  config = {
+    environment.systemPackages = lib.mkIf cfg.enable [ cfg.package ];
 
-    environment.etc."xdg/autostart/com.follow.clash.desktop" = lib.mkIf cfg.autostart {
+    environment.etc."xdg/autostart/com.follow.clash.desktop" = lib.mkIf (cfg.enable && cfg.autostart) {
       source = "${cfg.package}/share/applications/com.follow.clash.desktop";
     };
 
