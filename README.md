@@ -30,7 +30,19 @@ Rebuild NixOS, check `systemctl status flclash-helper`, then enable TUN in FlCla
 
 Set `programs.flclash.autostart = true;` to launch FlClash at login for all users in XDG-compatible sessions. It works without TUN. The `user` option controls access to the helper only.
 
-For a single user, leave NixOS autostart disabled and enable it in Home Manager. Use the same package at both levels and keep FlClash’s own launch-at-login switch off to avoid duplicate launches.
+### TUN helper only
+
+If Home Manager installs FlClash, import `inputs.flclash.nixosModules.default` on the host and leave the NixOS `enable` option at its default of `false`.
+
+```nix
+# NixOS configuration
+programs.flclash = {
+  tunMode = true;
+  user = "alice";
+};
+```
+
+This starts the helper without adding the app to the system profile or creating a system-wide autostart entry. Use the Home Manager configuration below for installation and optional login autostart. Use the same locked flake input and package at both levels so the helper and bundled core match.
 
 ## Home Manager
 
