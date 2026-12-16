@@ -10,11 +10,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797307879,
-        "narHash": "sha256-h7hki0VyemrCnCJMwmquu1AckyPpgecRahPe6aG020g=",
+        "lastModified": 1797359402,
+        "narHash": "sha256-1Ko6R9T8pCqcICQcQvC32xQWyffgbHcspOV3VpJgKQU=",
         "owner": "HuaDeity",
         "repo": "concord-nix",
-        "rev": "5709276bcf72cf35eb25d74cfcbdc35dd56ce80e",
+        "rev": "83937dbaf74315a50df82fa0037034aaaf759890",
         "type": "github"
       },
       "original": {
@@ -26,11 +26,11 @@
     "concord-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797246641,
-        "narHash": "sha256-WXKEVPQI7nip8pFuKYM40PJQpMgYnbhqZruei6hW4b4=",
+        "lastModified": 1797328438,
+        "narHash": "sha256-azs3aFZ091SHEPjuSlsaB+1k5gig2WF0YYmMRawNwRA=",
         "owner": "concord-net",
         "repo": "concord",
-        "rev": "e101dffb2720249b6a16b13cc63cc4629a67289f",
+        "rev": "1a5fa60285bc2a864a5cd539c55a81f13b31eba0",
         "type": "github"
       },
       "original": {
@@ -43,27 +43,27 @@
     "flclash-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797247147,
-        "narHash": "sha256-8OXY+qLlZQe4nQ/9HMsk6AEvum+NKg+UwyRr3CtaD5k=",
+        "lastModified": 1797329115,
+        "narHash": "sha256-epVRd1YugQ/7dpt5fQ6Q37rmNi7nTBHEyNDZNePfnAk=",
         "owner": "concord-net",
         "repo": "FlClash",
-        "rev": "8cd5c451af22fc4293e435b0b262262211f93486",
+        "rev": "dc3f620159197a3bfeb99f6d70185266d314de42",
         "type": "github"
       },
       "original": {
         "owner": "concord-net",
-        "ref": "v0.9.6-pre.4",
+        "ref": "v0.9.6",
         "repo": "FlClash",
         "type": "github"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-/BtPGTioJrhfoKmAmXocXl74Wx/yhWGm0HCiJ/Fvmmk=",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "lastModified": 1797333387,
+        "narHash": "sha256-Tc0WyYoS6/KxHqm+f/ooxVXN+gkCKskTbI52wMeiFdI=",
+        "rev": "0e38b80e89954d74990f056730ca713b6d95cdd6",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1143173.0e38b80e8995/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
