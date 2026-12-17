@@ -32,6 +32,21 @@ jq -S --argjson concord "$concord" --argjson prism "$prism" '
 ' "$tmp/inputs.lock" > "$tmp/flake.lock"
 src=$(nix flake archive --reference-lock-file "$tmp/flake.lock" --no-update-lock-file --json | jq -er '.inputs["flclash-src"].path')
 
+# FlClash pins Concord independently of concord-nix. Verify the Go vendor
+# tree for that exact source, including its local Tailscale replacement.
+if modules=$(nix build --reference-lock-file "$tmp/flake.lock" --no-update-lock-file \
+    --no-link --print-out-paths .#flclash.tsnet.goModules 2>"$tmp/tsnet.log"); then
+  vendorHash=$(nix hash path "$modules")
+else
+  cat "$tmp/tsnet.log" >&2
+  vendorHash=$(awk '
+    /error: hash mismatch in fixed-output derivation .*concord-tsnet-[[:xdigit:]]+-go-modules[.]drv/ {
+      if (getline && $1 == "specified:" && getline && $1 == "got:") print $2
+    }
+  ' "$tmp/tsnet.log")
+fi
+[[ $vendorHash =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || exit 1
+
 # Match tool/src/package/version.dart, including annotated tags.
 if [[ $target == pre ]]; then
   tag=$(git ls-remote --tags https://github.com/concord-net/FlClash.git 'v*' |
@@ -41,8 +56,8 @@ else
   tag=$target
 fi
 yq -o=json '.' "$src/pubspec.yaml" "$src/pubspec.lock" |
-  jq -s --arg tag "$tag" '
-    {tag: $tag, version: .[0].version, dart: .[0].environment.sdk, lock: .[1]}
+  jq -s --arg tag "$tag" --arg tsnetVendorHash "$vendorHash" '
+    {tag: $tag, tsnetVendorHash: $tsnetVendorHash, version: .[0].version, dart: .[0].environment.sdk, lock: .[1]}
   ' > "$tmp/pubspec.json"
 mv "$tmp/flake.lock" flake.lock
 mv "$tmp/pubspec.json" pkgs/pubspec.json

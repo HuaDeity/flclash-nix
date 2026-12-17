@@ -1,6 +1,9 @@
 name: Update FlClash
 
 on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/update.yml, update.sh]
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
@@ -28,7 +31,7 @@ jobs:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}
 
-      - name: Refresh FlClash inputs and Dart metadata
+      - name: Refresh FlClash inputs, tsnet hash and Dart metadata
         env:
           GH_TOKEN: ${{ github.token }}
         run: nix run --no-update-lock-file .#update
