@@ -34,10 +34,13 @@ let
     mkdir -p "$out/plugins/prism_ui"
     cp -R ${prismUiSrc}/. "$out/plugins/prism_ui/"
   '';
-  core = concordCore.override {
+  core = concordCore.override ({
     productName = "FlClash";
     withTsnet = true;
-  };
+  } // lib.optionalAttrs (upstream ? tsnetVendorHash) {
+    # Use the same library for the embedded checksum and the desktop bundle.
+    tsnet = concordCore.tsnet.overrideAttrs { vendorHash = upstream.tsnetVendorHash; };
+  });
   library = "${core.tsnet}/lib/libconcord_tsnet.so";
   corePath = "${core}/bin/concord";
   helper = callPackage ./helper.nix { inherit rustPlatform src version corePath; };
@@ -153,6 +156,8 @@ flutter.buildFlutterApplication {
       startupWMClass = "com.follow.clash";
     })
   ];
+
+  passthru.tsnet = core.tsnet;
 
   meta = {
     description = "FlClash desktop proxy client with the Concord core";
