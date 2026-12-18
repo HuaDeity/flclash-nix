@@ -5,11 +5,11 @@ Build [FlClash](https://github.com/concord-net/FlClash) from source on x86-64 or
 | Branch | Upstream source | Run |
 | --- | --- | --- |
 | `main` | [`pre`](https://github.com/concord-net/FlClash/tree/pre) | `nix run github:HuaDeity/flclash-nix` |
-| `release` | [Upstream tags including prereleases](https://github.com/concord-net/FlClash/tags) | `nix run github:HuaDeity/flclash-nix/release` |
+| `release` | [Latest stable release](https://github.com/concord-net/FlClash/releases/latest) | `nix run github:HuaDeity/flclash-nix/release` |
 
 Install the desktop launcher with `nix profile install github:HuaDeity/flclash-nix`. The package is available as `packages.<system>.flclash` and the command is `flclash`.
 
-The [release workflow](https://github.com/HuaDeity/flclash-nix/actions/workflows/release.yml) checks daily at 00:00 UTC for a newer tag. It refreshes the lock file, both submodule pins and Dart dependencies. Both Linux builds must pass before the bot merges into `release`.
+The [release workflow](https://github.com/HuaDeity/flclash-nix/actions/workflows/release.yml) checks daily at 00:00 UTC for the latest stable GitHub release. It skips prereleases and tags without a published release. It refreshes the lock file, both submodule pins and Dart dependencies. Both Linux builds must pass before the bot merges into `release`.
 
 ## NixOS
 
@@ -66,7 +66,7 @@ modules = [
 ];
 ```
 
-Bind `flclash` in your flake outputs or use `inputs.flclash.homeManagerModules.default`. For tagged builds, append `/release` to the input URL. With the NixOS Home Manager module, add the same module to the user's `imports`.
+Bind `flclash` in your flake outputs or use `inputs.flclash.homeManagerModules.default`. For stable builds, append `/release` to the input URL. With the NixOS Home Manager module, add the same module to the user's `imports`.
 
 The module installs the flake package for your system. Override it with `programs.flclash.package` if needed. Autostart uses the package’s `com.follow.clash.desktop` entry in XDG-compatible sessions. Keep FlClash’s own launch-at-login switch off when using this option to avoid duplicate launches.
 
