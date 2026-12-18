@@ -32,20 +32,20 @@ jobs:
           ref: release
           persist-credentials: false
 
-      - name: Check for a newer FlClash tag
+      - name: Check the latest stable GitHub release
         id: tag
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           current=$(jq -er '.nodes["flclash-src"].original.ref' flake.lock)
-          # Put prereleases below the corresponding stable tag. Include +build tags.
-          tags=$(git -c versionsort.suffix=- ls-remote --tags --refs --sort=-version:refname \
-            https://github.com/concord-net/FlClash.git 'v*' |
-            awk -F/ '$3 ~ /^v[0-9]+[.][0-9]+[.][0-9]+(-[0-9A-Za-z.-]+)?([+][0-9A-Za-z.-]+)?$/ {print $3}')
-          grep -Fxq "$current" <<< "$tags"
-          latest=$(head -n1 <<< "$tags")
-          if [[ "$latest" != "$current" ]]; then
-            echo "tag=$latest" >> "$GITHUB_OUTPUT"
+          latest=$(gh api repos/concord-net/FlClash/releases/latest --jq '.tag_name')
+          [[ $latest =~ ^v[0-9]+[.][0-9]+[.][0-9]+([+][0-9A-Za-z.-]+)?$ ]]
+          if [[ "$latest" == "$current" ]]; then
+            echo "$current is already the latest stable release."
+            exit 0
           fi
+          echo "tag=$latest" >> "$GITHUB_OUTPUT"
 
       - uses: cachix/install-nix-action@v32
         if: steps.tag.outputs.tag != ''
@@ -53,7 +53,7 @@ jobs:
           extra_nix_config: |
             access-tokens = github.com=${{ github.token }}
 
-      - name: Refresh the tagged source and dependencies
+      - name: Refresh the release source and dependencies
         if: steps.tag.outputs.tag != ''
         shell: bash
         env:
