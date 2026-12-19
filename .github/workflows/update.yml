@@ -41,7 +41,8 @@ jobs:
         with:
           branch: bump/flclash
           title: Refresh FlClash and its pinned dependencies
-          commit-message: Refresh FlClash and its pinned dependencies
+          # The check job builds this exact commit before merge. Skip the duplicate PR run.
+          commit-message: Refresh FlClash and its pinned dependencies [skip ci]
           body: Update the upstream pre snapshot, its submodules, Dart metadata and Nix inputs.
           add-paths: |
             flake.lock
