@@ -10,11 +10,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797576099,
-        "narHash": "sha256-rV921P8cDYk3lTHCxXt+JvVdGQ5tpevYLVLid0M6ygk=",
+        "lastModified": 1797825739,
+        "narHash": "sha256-xBhCMDk+aPK7P/NrZc2XfKWrAycMOWA3qCETJ0HuViA=",
         "owner": "HuaDeity",
         "repo": "concord-nix",
-        "rev": "75861f663a36dbc2f7c0091429d5c6a59d0a9582",
+        "rev": "589e944c208df79ff78964fe109dd04acbe32f82",
         "type": "github"
       },
       "original": {
@@ -26,11 +26,11 @@
     "concord-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797328438,
-        "narHash": "sha256-azs3aFZ091SHEPjuSlsaB+1k5gig2WF0YYmMRawNwRA=",
+        "lastModified": 1797787457,
+        "narHash": "sha256-RY5w8leKkmIhxEqYBu5mwG/s1Qr8wcnFMa1Hg8n4GnU=",
         "owner": "concord-net",
         "repo": "concord",
-        "rev": "1a5fa60285bc2a864a5cd539c55a81f13b31eba0",
+        "rev": "75f4014f32e149732979cf167485820199263400",
         "type": "github"
       },
       "original": {
@@ -43,16 +43,16 @@
     "flclash-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797329115,
-        "narHash": "sha256-epVRd1YugQ/7dpt5fQ6Q37rmNi7nTBHEyNDZNePfnAk=",
+        "lastModified": 1797792629,
+        "narHash": "sha256-vE8R/LPDuOKPq0R4pDBwnrjvdHmKzoEzYWIhDsLDhoI=",
         "owner": "concord-net",
         "repo": "FlClash",
-        "rev": "dc3f620159197a3bfeb99f6d70185266d314de42",
+        "rev": "d488ab617865816df06690b39a98f5a14c9b7f46",
         "type": "github"
       },
       "original": {
         "owner": "concord-net",
-        "ref": "v0.9.6",
+        "ref": "v0.9.7",
         "repo": "FlClash",
         "type": "github"
       }
@@ -73,11 +73,11 @@
     "prism-ui-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797245869,
-        "narHash": "sha256-rRyH2Gx4RCIDru6S/1x+OCx9RjuqCTZ5M2LY4gt8LcQ=",
+        "lastModified": 1797790989,
+        "narHash": "sha256-dvpdiqXhYDUPKDuiI1fx0iNHRT2L8Dt7ChT47ZH2caI=",
         "owner": "chen08209",
         "repo": "prism_ui",
-        "rev": "be311026e8951345a39a9152559aa924fd9dc021",
+        "rev": "c661c8040033daac613f12e8bedae0f4d061e69f",
         "type": "github"
       },
       "original": {
