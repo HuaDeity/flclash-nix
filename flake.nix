@@ -5,7 +5,7 @@
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
     flclash-src = {
-      url = "github:concord-net/FlClash/v0.9.6";
+      url = "github:concord-net/FlClash/v0.9.7";
       flake = false;
     };
 
