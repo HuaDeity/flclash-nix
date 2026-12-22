@@ -44,7 +44,10 @@ let
   library = "${core.tsnet}/lib/libconcord_tsnet.so";
   corePath = "${core}/bin/concord";
   helper = callPackage ./helper.nix { inherit rustPlatform src version corePath; };
-  rustApi = callPackage ./rust-api.nix { inherit rustPlatform src version; };
+  # FlClash 0.9.7 renamed both the plugin directory and the Rust library.
+  pluginName = if upstream.lock.packages ? native then "native" else "rust_api";
+  bridgeLibrary = "lib${pluginName}.so";
+  rustApi = callPackage ./rust-api.nix { inherit rustPlatform src version pluginName; };
 
   # Dart 3.14.0 crashes compiling FlClash in release mode. Use the Linux
   # metadata from Nixpkgs PR 599480 until flutter350 includes the fix.
@@ -118,7 +121,7 @@ flutter.buildFlutterApplication {
 
   postInstall = ''
     bundle="$out/app/${pname}"
-    install -Dm755 ${rustApi}/lib/librust_api.so "$bundle/lib/librust_api.so"
+    install -Dm755 ${rustApi}/lib/${bridgeLibrary} "$bundle/lib/${bridgeLibrary}"
     rm -f "$out/bin/libconcord_tsnet.so" "$out/bin/FlClashCore" "$out/bin/FlClashHelperService" "$out/bin/manifest.json"
     install -Dm644 assets/images/icon.png "$out/share/pixmaps/flclash.png"
     ln -s "$bundle/FlClash" "$out/bin/flclash"
@@ -138,7 +141,7 @@ flutter.buildFlutterApplication {
     runHook preInstallCheck
     bundle="$out/app/${pname}"
     test -x "$bundle/FlClashHelperService"
-    test -f "$bundle/lib/librust_api.so"
+    test -f "$bundle/lib/${bridgeLibrary}"
     cmp "${library}" "$bundle/libconcord_tsnet.so"
     cmp "${corePath}" "$bundle/FlClashCore"
     "$bundle/FlClashCore" run --help >/dev/null
