@@ -71,7 +71,7 @@ jobs:
           base: release
           branch: bump/flclash-release
           title: Update FlClash to ${{ steps.tag.outputs.tag }}
-          # The check job builds this exact commit before merge. Skip the duplicate PR run.
+          # Both Linux builds run through workflow_call before merge. Skip the duplicate PR run.
           commit-message: Update FlClash to ${{ steps.tag.outputs.tag }} [skip ci]
           body-path: ${{ runner.temp }}/body.md
           add-paths: |
